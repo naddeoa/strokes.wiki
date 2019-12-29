@@ -1,0 +1,28 @@
+@startuml
+
+actor User
+entity Windows
+
+Strokes -> Windows : SetWindowsHookEx(strokesHandler)
+
+User -> Windows : press key
+
+Windows -> Strokes: keyEvent
+
+Strokes -> EventManager: strokesHandler(keyEvent)
+
+EventManager -> Handlers : handler.toAction(keyEvent)
+
+Handlers -> EventManager : [actions]
+
+EventManager -> handleActions : handleActions([actions])
+
+alt if should handle
+    handleActions -> Windows: SendInput(keyEvent)
+end
+
+
+@enduml
+
+
+
