@@ -1,0 +1,76 @@
+
+@startuml
+
+' skinparam linetype ortho
+
+package "Windows" {
+
+object "SendInput API" as SendInput {
+    Old C++ API that lets
+    you send key presses
+}
+
+object "SetWindowsHookEx" as SetWindowsHookEx {
+    Old C++ API that listen for
+    keypresses
+}
+
+}
+
+package "Strokes" {
+
+object "Event Manager" as EventManager {
+    Keeps state about which keys are pressed,
+    listens to Hooks for key presses, uses SendInput
+    to generate key presses, uses Config to determine
+    when to generate what.
+}
+
+object "Hooks" as Hooks {
+    Has wrapper methods for listening for
+    key press events and contains a method to
+    setup a listener on Windows. Also exposes a
+    listener for the rest of Strokes to use.
+}
+
+object handleAction {
+    Takes in an Action that a Handler generates
+    and executes on that action. This is the thing
+    that actually generates the key press, for example.
+    Handler just say it should happen.
+}
+
+database State {
+    object "Key State" as KeyState  {
+        Data structure that contains the state
+        of various keys. i.e., if they are pressed.
+    }
+
+    object Handlers {
+        Colleciton of functions objects that handle
+        key events when they come in. EventManager
+        will call these things to find out what to do
+        for each key press.
+    }
+}
+
+}
+
+
+Windows -[hidden]-> Strokes
+
+SetWindowsHookEx --> Hooks: key events
+
+EventManager --> SendInput : key events
+
+Hooks -right-> EventManager : \n\nkey events
+
+EventManager --> KeyState : update on\nkey event
+EventManager --> Handlers : ask how to\nrespond
+Handlers --> EventManager : Actions
+EventManager --> handleAction : execute actions
+
+@enduml
+
+
+
